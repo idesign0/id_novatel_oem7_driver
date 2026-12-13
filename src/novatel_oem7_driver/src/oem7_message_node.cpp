@@ -25,6 +25,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include <mutex>
+#include <unistd.h>
 #include <condition_variable>
 #include <map>
 #include <algorithm>
@@ -169,11 +170,11 @@ namespace novatel_oem7_driver
       msg_handler_ = std::make_unique<MessageHandler>(*this);
 
       // Oem7 raw messages to publish.
-      std::vector<long> init_msg = {0, 0};
+      std::vector<int64_t> init_msg = {0, 0};
       declare_parameter("oem7_raw_msgs", init_msg);
       rclcpp::Parameter oem7_raw_msgs_param = get_parameter("oem7_raw_msgs");
 
-      std::vector<long> raw_msg = oem7_raw_msgs_param.as_integer_array();
+      std::vector<int64_t> raw_msg = oem7_raw_msgs_param.as_integer_array();
       for(const auto& msg : raw_msg)
       {
         if(raw_msg_pub_.find(msg) == raw_msg_pub_.end())
