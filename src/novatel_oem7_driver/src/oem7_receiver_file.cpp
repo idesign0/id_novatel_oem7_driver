@@ -23,6 +23,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <novatel_oem7_driver/oem7_receiver_if.hpp>
+#include <unistd.h>
 
 
 #include <fstream>

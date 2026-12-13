@@ -43,7 +43,7 @@ set(OEM7_DECODER novatel_oem7_decoder)
 
 include(ExternalProject)
 ExternalProject_Add(${OEM7_DECODER}
-  GIT_REPOSITORY https://github.com/novatel/novatel_edie
+  GIT_REPOSITORY https://github.com/idesign0/id_novatel_edie
   GIT_TAG origin/dev-ros_install_prefix
   UPDATE_DISCONNECTED TRUE
   PREFIX ${CMAKE_BINARY_DIR}/${OEM7_DECODER}

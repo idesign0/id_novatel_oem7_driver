@@ -33,6 +33,35 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+// macOS has no MSG_NOSIGNAL and no SOCK_NONBLOCK socket() flag: suppress SIGPIPE per socket
+// with SO_NOSIGPIPE and set O_NONBLOCK with fcntl() instead.
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+
+namespace
+{
+int open_tcp_socket_nonblocking()
+{
+#ifdef SOCK_NONBLOCK
+  return socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
+#else
+  int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd >= 0) {
+    int flags = fcntl(fd, F_GETFL, 0);
+    if (flags >= 0) {
+      fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    }
+#ifdef SO_NOSIGPIPE
+    int on = 1;
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+#endif
+  }
+  return fd;
+#endif
+}
+}  // namespace
+
 namespace novatel_oem7_driver
 {
   /**
@@ -96,7 +125,7 @@ namespace novatel_oem7_driver
     void endpoint_open()
     {
       // IPv4 connection
-      endpoint_ = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
+      endpoint_ = open_tcp_socket_nonblocking();
 
       sockaddr_in my_addr{};
       my_addr.sin_family = AF_INET; //IPv4 connection
