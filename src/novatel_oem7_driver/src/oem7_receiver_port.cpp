@@ -50,7 +50,16 @@ namespace novatel_oem7_driver
             case 57600: return B57600;
             case 115200: return B115200;
             case 230400: return B230400;
-            case 460800: return B460800;
+#ifdef B460800
+                case 460800: return B460800;
+#else
+                // macOS's <termios.h> defines the B* baud constants only up to B230400, so
+                // B460800 does not exist there and the build stops with "use of undeclared
+                // identifier 'B460800'". On Darwin those constants are simply their numeric
+                // values (B9600 == 9600) and cfsetspeed accepts an arbitrary speed, so the
+                // literal is the correct encoding for this platform rather than a fallback.
+                case 460800: return 460800;
+#endif
             default: return B0; // B0 is used to indicate an unsupported baud rate
         }
     }
